@@ -1,14 +1,16 @@
-"""Entry point for call-me-maybe."""
-from llm_sdk import Small_LLM_Model
+from .utils.json_handler import JSON_Handler
+
+import sys
 
 
-def main() -> None:
-    """Load the model and run a quick test."""
-    model = Small_LLM_Model()
-    ids = model.encode("What is the sum of 2 and 3?")
-    print(ids)
-    print(model.get_path_to_vocab_file())
+def main() -> int:
+    jh = JSON_Handler()
+    prompts = jh.get_prompts("data/input/function_calling_tests.json")
+    functions = jh.get_functions("data/input/functions_definition.json")
+    print(prompts, "\n")
+    print(functions)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

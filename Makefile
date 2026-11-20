@@ -6,7 +6,7 @@
 #    By: nkerstin <nkerstin@student.42heilbronn.    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/19 16:39:09 by nkerstin          #+#    #+#              #
-#    Updated: 2026/11/19 16:46:29 by nkerstin         ###   ########.fr        #
+#    Updated: 2026/11/20 18:38:06 by nkerstin         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -34,8 +34,8 @@ debug:
 
 clean:
 	@$(call BAR,$(RED),Deleting...)
-	@rm -rf __pycache__ src/__pycache__ .mypy_cache
-
+	@find . -path ./.venv -prune -o -type d -name "__pycache__" -exec rm -rf {} +
+	@find . -path ./.venv -prune -o -type d -name ".mypy_cache" -exec rm -rf {} +
 lint:
 	@$(call BAR,$(YELLOW),Linting...)
 	@uv run flake8 . --exclude .venv,llm_sdk

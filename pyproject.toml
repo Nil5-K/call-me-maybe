@@ -25,3 +25,6 @@ members = [
 
 [tool.uv.sources]
 llm-sdk = { workspace = true, editable = true }
+
+[tool.mypy]
+exclude = ["llm_sdk/", ".venv/"]
