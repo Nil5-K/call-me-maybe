@@ -6,7 +6,7 @@
 #    By: nkerstin <nkerstin@student.42heilbronn.    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/19 16:39:09 by nkerstin          #+#    #+#              #
-#    Updated: 2026/11/25 15:31:56 by nkerstin         ###   ########.fr        #
+#    Updated: 2026/12/15 18:09:10 by nkerstin         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -42,6 +42,7 @@ fclean:
 	@find . -path ./.venv -prune -o -type d -name "__pycache__" -exec rm -rf {} +
 	@find . -path ./.venv -prune -o -type d -name ".mypy_cache" -exec rm -rf {} +
 	@rm -rf .venv
+	@rm -rf /home/$(USER)/goinfre/venvs/call-me-maybe
 
 lint:
 	@$(call BAR,$(YELLOW),Linting...)
@@ -52,3 +53,5 @@ lint-strict:
 	@$(call BAR,$(YELLOW),Linting STRICT...)
 	@uv run flake8 . --exclude .venv,llm_sdk
 	@uv run mypy . --strict
+
+.PHONY: install run debug clean fclean lint lint-strict
