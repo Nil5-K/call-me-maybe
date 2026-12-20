@@ -6,7 +6,7 @@
 #    By: nkerstin <nkerstin@student.42heilbronn.    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/19 16:39:09 by nkerstin          #+#    #+#              #
-#    Updated: 2026/12/15 18:09:10 by nkerstin         ###   ########.fr        #
+#    Updated: 2026/12/20 01:11:51 by nkerstin         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -46,12 +46,12 @@ fclean:
 
 lint:
 	@$(call BAR,$(YELLOW),Linting...)
-	@uv run flake8 . --exclude .venv,llm_sdk
+	@uv run flake8 . --exclude .venv,llm_sdk,moulinette
 	@uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
 	@$(call BAR,$(YELLOW),Linting STRICT...)
-	@uv run flake8 . --exclude .venv,llm_sdk
+	@uv run flake8 . --exclude .venv,llm_sdk,moulinette
 	@uv run mypy . --strict
 
 .PHONY: install run debug clean fclean lint lint-strict
