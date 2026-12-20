@@ -34,7 +34,11 @@ def write_calls_json(path: str, calls: list[FunctionCall]) -> None:
 def main() -> int:
     args = parse_args()
     functions = get_functions(args.functions_definition)
+    if not functions:
+        raise SystemExit("Error: no functions defined")
     prompts = get_prompts(args.input)
+    if not prompts:
+        raise SystemExit("Error: no prompts defined")
     model = Small_LLM_Model()
     ids = encode_to_list(model, functions, prompts)
     token_bytes = build_token_bytes(model)
@@ -46,9 +50,10 @@ def main() -> int:
             call = generate_call(model, ids[i], token_bytes, functions, prompt)
         except (ValueError, RuntimeError) as e:
             print(f"Error: {e} on prompt {prompt!r}", file=sys.stderr)
+            continue
         calls.append(call)
     write_calls_json(args.output, calls)
-    print(f"Wrote {i} calls to {args.output}")
+    print(f"Wrote {len(calls)} calls to {args.output}")
     return 0
 
 
