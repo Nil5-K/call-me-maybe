@@ -3,11 +3,13 @@ from llm_sdk import Small_LLM_Model
 import numpy as np
 
 MAX_TOKENS = 200
+OPEN_QUOTE = b' "'
 
 
 def check_number(text: bytes, allow_dot: bool) -> tuple[bool, bool]:
     n = len(text)
     i = 0
+
     if i < n and text[i] == ord(" "):
         i += 1
     if i < n and text[i] == ord("-"):
@@ -33,6 +35,7 @@ def check_number(text: bytes, allow_dot: bool) -> tuple[bool, bool]:
 def check_string(text: bytes) -> tuple[bool, bool]:
     n = len(text)
     i = 0
+
     while i < n:
         if text[i] == ord('"') or text[i] < 32:
             return False, False
@@ -46,6 +49,15 @@ def check_string(text: bytes) -> tuple[bool, bool]:
     return True, True
 
 
+def check_quoted(text: bytes) -> tuple[bool, bool]:
+    n = len(OPEN_QUOTE)
+    if len(text) < n:
+        return OPEN_QUOTE.startswith(text), False
+    if not text.startswith(OPEN_QUOTE):
+        return False, False
+    return check_string(text[n:])
+
+
 def can_continue(kind: str, text: bytes, options: list[bytes]) -> bool:
     if kind == "choice":
         return any(o.startswith(text) for o in options)
@@ -53,6 +65,8 @@ def can_continue(kind: str, text: bytes, options: list[bytes]) -> bool:
         return check_number(text, True)[0]
     if kind == "integer":
         return check_number(text, False)[0]
+    if kind == "quoted":
+        return check_quoted(text)[0]
     return check_string(text)[0]
 
 
@@ -63,6 +77,8 @@ def is_complete(kind: str, text: bytes, options: list[bytes]) -> bool:
         return check_number(text, True)[1]
     if kind == "integer":
         return check_number(text, False)[1]
+    if kind == "quoted":
+        return check_quoted(text)[1]
     return check_string(text)[1]
 
 
@@ -86,6 +102,7 @@ def fill_gap(
         ) -> str:
     ids = list(ids)
     text = b""
+
     for _ in range(MAX_TOKENS):
         logits = np.array(model.get_logits_from_input_ids(ids))
         while True:

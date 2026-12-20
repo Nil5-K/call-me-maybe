@@ -1,4 +1,4 @@
-from .logits import fill_gap
+from .logits import OPEN_QUOTE, fill_gap
 from .models import FunctionCall, FunctionDef
 from llm_sdk import Small_LLM_Model
 
@@ -30,10 +30,9 @@ def generate_call(
     for key, spec in function.parameters.items():
         answer += json.dumps(key) + ":"
         if spec.type == "string":
-            answer += ' "'
-            raw = ask("string", b'"', [])
+            raw = ask("quoted", b'"', [])[len(OPEN_QUOTE):]
             params[key] = json.loads('"' + raw + '"')
-            answer += raw + '"'
+            answer += ' "' + raw + '"'
         else:
             if spec.type == "boolean":
                 raw = ask("choice", b",} \n", [b" true", b" false"])
