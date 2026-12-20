@@ -42,9 +42,13 @@ def main() -> int:
     calls: list[FunctionCall] = []
     for i in range(len(prompts)):
         prompt = prompts[i].prompt
-        call = generate_call(model, ids[i], token_bytes, functions, prompt)
+        try:
+            call = generate_call(model, ids[i], token_bytes, functions, prompt)
+        except (ValueError, RuntimeError) as e:
+            print(f"Error: {e} on prompt {prompt!r}", file=sys.stderr)
         calls.append(call)
     write_calls_json(args.output, calls)
+    print(f"Wrote {i} calls to {args.output}")
     return 0
 
 
