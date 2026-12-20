@@ -1,3 +1,5 @@
+"""Load and validate the input files."""
+
 from pydantic import TypeAdapter, ValidationError
 from src.models import FunctionDef, PromptItem
 
@@ -5,6 +7,18 @@ import json
 
 
 def get_functions(path: str) -> list[FunctionDef]:
+    """Load and validate the function definitions.
+
+    Args:
+        path: Path to the JSON file with the function definitions.
+
+    Returns:
+        The validated function definitions.
+
+    Raises:
+        SystemExit: If the file cannot be read, is not valid JSON, or
+            does not have the expected structure.
+    """
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -21,6 +35,18 @@ def get_functions(path: str) -> list[FunctionDef]:
 
 
 def get_prompts(path: str) -> list[PromptItem]:
+    """Load and validate the prompts.
+
+    Args:
+        path: Path to the JSON file with the prompts.
+
+    Returns:
+        The validated prompts.
+
+    Raises:
+        SystemExit: If the file cannot be read, is not valid JSON, or
+            does not have the expected structure.
+    """
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -37,6 +63,17 @@ def get_prompts(path: str) -> list[PromptItem]:
 
 
 def get_vocab_file(path: str) -> dict[str, int]:
+    """Load the vocabulary file of the tokenizer.
+
+    Args:
+        path: Path to the ``vocab.json`` of the model.
+
+    Returns:
+        Mapping from the token string to its token id.
+
+    Raises:
+        SystemExit: If the file cannot be read or is not valid JSON.
+    """
     try:
         with open(path, encoding="utf-8") as f:
             data: dict[str, int] = json.load(f)

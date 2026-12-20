@@ -1,8 +1,23 @@
+"""Build the chat prompt and turn it into token ids."""
+
 from .models import FunctionDef, PromptItem
 from llm_sdk import Small_LLM_Model
 
 
 def build_prompt(functions: list[FunctionDef], prompt: str) -> str:
+    """Render the chat prompt for one request.
+
+    The prompt follows the Qwen3 chat template. The system message lists
+    every function as ``- name(param: type, ...): description``. An empty
+    think block is added so that the model answers directly.
+
+    Args:
+        functions: Available function definitions.
+        prompt: The user's request.
+
+    Returns:
+        The complete prompt text, ready to be tokenized.
+    """
     lines: list[str] = []
 
     for f in functions:
@@ -27,6 +42,16 @@ def encode_to_list(
         functions: list[FunctionDef],
         prompts: list[PromptItem]
         ) -> list[list[int]]:
+    """Build and tokenize the chat prompt of every request.
+
+    Args:
+        model: Model whose tokenizer is used.
+        functions: Available function definitions.
+        prompts: The requests to tokenize.
+
+    Returns:
+        One list of token ids per request, in the same order.
+    """
     results = []
 
     for i in range(len(prompts)):

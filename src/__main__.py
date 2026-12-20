@@ -1,3 +1,5 @@
+"""Command-line entry point: translate prompts into function calls."""
+
 from .json_handler import get_functions, get_prompts
 from .prompt_builder import encode_to_list
 from .vocab import build_token_bytes
@@ -13,6 +15,12 @@ import argparse
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments.
+
+    Returns:
+        The parsed arguments with the paths ``functions_definition``,
+        ``input`` and ``output``.
+    """
     parser = argparse.ArgumentParser(prog="src")
 
     parser.add_argument("--functions_definition",
@@ -25,6 +33,14 @@ def parse_args() -> argparse.Namespace:
 
 
 def write_calls_json(path: str, calls: list[FunctionCall]) -> None:
+    """Write the generated function calls to a JSON file.
+
+    The parent directory is created if it does not exist.
+
+    Args:
+        path: Destination file.
+        calls: Function calls to write, in prompt order.
+    """
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump([c.model_dump() for c in calls], f,
@@ -32,6 +48,18 @@ def write_calls_json(path: str, calls: list[FunctionCall]) -> None:
 
 
 def main() -> int:
+    """Run the pipeline: load inputs, generate the calls, write the output.
+
+    A prompt for which no call can be generated is reported on stderr and
+    skipped, so one failure does not discard the other results.
+
+    Returns:
+        The exit code, 0 on success.
+
+    Raises:
+        SystemExit: If an input file cannot be loaded or if no functions
+            or no prompts are defined.
+    """
     args = parse_args()
     functions = get_functions(args.functions_definition)
     if not functions:
