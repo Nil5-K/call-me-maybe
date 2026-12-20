@@ -224,3 +224,6 @@ __marimo__/
 
 # output
 data/output/
+
+# macos
+.DS_Store
